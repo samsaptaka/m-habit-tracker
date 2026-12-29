@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HeroHQ — Flat Bento Habit Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FFF3DC;
+      --ink: #2B1B17;
+      --blue: #2F5D8A;
+      --yellow: #F2B84B;
+      --coral: #C8453C;
+      --mint: #6FAF7B;
+      --violet: #7A4E7E;
+      --surface: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Strictly 2D Flat Neo-Brutalist Surfaces */
+    .flat-card {
+      background-color: var(--surface);
+      border: 2.5px solid var(--ink);
+      border-radius: 22px;
+    }
+
+    .flat-card-tinted {
+      border: 2.5px solid var(--ink);
+      border-radius: 22px;
+    }
+
+    .flat-btn {
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .flat-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .flat-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .flat-pill {
+      border: 2px solid var(--ink);
+      border-radius: 9999px;
+      font-weight: 800;
+    }
+
+    .flat-input {
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      background-color: #FFFFFF;
+      color: var(--ink);
+      font-weight: 700;
+      outline: none;
+    }
+
+    .flat-input:focus {
+      background-color: #F4F8FF;
+      border-color: var(--blue);
+    }
+
+    /* Modal Backdrop (flat solid dim, zero blur) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(26, 26, 46, 0.72);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.hidden {
+      display: none !important;
+    }
+
+    /* Flat 2D Mascot Animations */
+    @keyframes idleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes capeFlap {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-7deg); }
+    }
+    @keyframes happyHop {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      20% { transform: translateY(4px) scaleY(0.92); }
+      50% { transform: translateY(-24px) scaleY(1.06); }
+      80% { transform: translateY(2px) scaleY(0.96); }
+    }
+    @keyframes waveHello {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-8deg); }
+      50% { transform: rotate(8deg); }
+      75% { transform: rotate(-6deg); }
+    }
+    @keyframes armWave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-42deg); }
+      50% { transform: rotate(-12deg); }
+      75% { transform: rotate(-45deg); }
+    }
+    @keyframes powerFlex {
+      0%, 100% { transform: scale(1); }
+      30% { transform: scale(1.1) translateY(-4px); }
+      60% { transform: scale(1.06) translateY(-2px); }
+    }
+    @keyframes danceParty {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      20% { transform: translateY(-10px) rotate(-10deg); }
+      40% { transform: translateY(0) rotate(10deg); }
+      60% { transform: translateY(-12px) rotate(-10deg); }
+      80% { transform: translateY(-2px) rotate(10deg); }
+    }
+    @keyframes victoryFlip {
+      0% { transform: translateY(0) rotate(0deg); }
+      20% { transform: translateY(4px) scaleY(0.9); }
+      55% { transform: translateY(-34px) rotate(-200deg); }
+      85% { transform: translateY(-6px) rotate(-360deg); }
+      100% { transform: translateY(0) rotate(-360deg); }
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .anim-shake { animation: shakeX 0.35s ease; }
+    .anim-pop { animation: popIn 0.2s ease; }
+
+    .mascot-svg .cape-el {
+      transform-origin: 50px 56px;
+      animation: capeFlap 2s ease-in-out infinite;
+    }
+    .mascot-idle { animation: idleBob 2.4s ease-in-out infinite; }
+    .mascot-hop { animation: happyHop 0.65s ease-in-out 2; }
+    .mascot-wave { animation: waveHello 0.9s ease-in-out 1; }
+    .mascot-wave .arm-right {
+      transform-origin: 61px 66px;
+      animation: armWave 0.6s ease-in-out 2;
+    }
+    .mascot-flex { animation: powerFlex 0.75s ease-in-out 2; }
+    .mascot-dance { animation: danceParty 0.9s ease-in-out 2; }
+    .mascot-flip { animation: victoryFlip 0.85s ease-in-out 1; }
+
+    /* Confetti canvas strictly overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Clean thin scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1EFE6; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: #2B1B17; border-radius: 99px; }
+  
+body{background:radial-gradient(#ffffff55 2px,transparent 2.5px) 0 0/16px 16px,linear-gradient(#4F7C8A,#E9B98A) fixed}
+body::before,body::after{content:"";position:fixed;left:0;right:0;pointer-events:none;z-index:-1}
+body::before{bottom:0;height:150px;background:#3B2620;clip-path:polygon(0 50%,8% 50%,8% 15%,17% 15%,17% 60%,28% 60%,28% 0,36% 0,36% 45%,50% 45%,50% 20%,60% 20%,60% 65%,72% 65%,72% 8%,82% 8%,82% 50%,92% 50%,92% 30%,100% 30%,100% 100%,0 100%)}
+body::after{top:40px;height:80px;width:200%;background:radial-gradient(ellipse 60px 24px,#fff 98%,transparent) 0 0/380px 80px;animation:drift 40s linear infinite}
+@keyframes drift{to{transform:translateX(-380px)}}
+header h1,main h2,aside h2{font-family:'Fredoka',sans-serif;letter-spacing:1px}
+.flat-card{box-shadow:5px 5px 0 var(--ink)}
+.sec{border-top:14px solid var(--c)}
+#dashboard-mascot-stage{height:15rem;background:repeating-conic-gradient(#F2B84B 0 10deg,#F8CF7A 0 20deg)}
+#pup{position:fixed;left:8px;bottom:8px;width:84px;z-index:40;pointer-events:none}
+#pup .tail{transform-origin:72px 62px;animation:wag .5s ease-in-out infinite alternate}
+@keyframes wag{to{transform:rotate(28deg)}}
+#pup.run{animation:run 2.2s linear}
+@keyframes run{45%{transform:translateX(105vw)}46%{transform:translateX(-120px)}}
+.burst{position:fixed;left:50%;top:40%;z-index:110;pointer-events:none;font:clamp(48px,13vw,110px) 'Fredoka',sans-serif;color:#fff;background:#C8453C;padding:50px 60px;white-space:nowrap;clip-path:polygon(50% 0,61% 17%,82% 8%,81% 31%,100% 40%,85% 54%,97% 76%,73% 75%,68% 100%,50% 83%,30% 98%,27% 76%,3% 77%,15% 55%,0 40%,19% 31%,18% 8%,39% 17%);animation:boom 1.6s forwards}
+@keyframes boom{0%{transform:translate(-50%,-50%) scale(0) rotate(-20deg)}20%{transform:translate(-50%,-50%) scale(1.15)}30%,80%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,body::after{animation:none!important}.burst{display:none}}
+
+html{font-size:17px}
+body,button,input,select{font-family:'Nunito',system-ui,sans-serif;font-weight:700}
+.text-xs,[class*="text-[1"]{font-size:.9rem!important;line-height:1.35}
+.text-sm{font-size:1rem!important}
+[class*="opacity-"],[class*="text-[#2B1B17]/"]{opacity:1!important;color:#2B1B17}
+[class*="text-white/"]{color:#fff!important}
+.uppercase{text-transform:none;letter-spacing:0}
+.flat-card{background:#FFF8E8}
+
+h1,h2,h3,h4,.font-display{font-family:'Fredoka',sans-serif!important;font-weight:700;letter-spacing:0;line-height:1.25!important}
+body{padding-bottom:7rem}
+.flat-card,.flat-card-tinted{border-radius:24px}
+section.flat-card,#pinned-goal-banner,#suit-up-lock-banner{padding:1.25rem}
+header.flat-card{padding:1rem 1.25rem;row-gap:.75rem}
+.flat-btn{min-height:44px;padding-left:.9rem;padding-right:.9rem;line-height:1.25;border-radius:14px}
+#pin-keypad .flat-btn{min-height:52px}
+.flat-pill{padding:.25rem .75rem;white-space:nowrap;line-height:1.4}
+#list-training,#list-mission,#list-flash{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1rem}
+#list-training>div,#list-mission>div,#list-flash>div{padding:1rem;gap:1rem;overflow-wrap:anywhere}
+.truncate{white-space:normal;overflow:visible;line-height:1.25}
+#ob-color-grid button{min-height:44px}
+@media (max-width:420px){.max-w-6xl{padding-left:.75rem;padding-right:.75rem}section.flat-card{padding:1rem}#ob-mascot-grid span{font-size:.75rem}}
+
+body,button,input,select{font-family:'Nunito',system-ui,sans-serif;font-weight:700}
+h1,h2,h3,h4,.font-display,header h1,main h2,aside h2{font-family:'Fredoka',system-ui,sans-serif;font-weight:700;letter-spacing:0}
+.flat-card,.flat-card-tinted{border-radius:20px}
+main>section.flat-card,aside>section,header.flat-card{padding:20px!important}
+main>section,aside>section,main>div{margin-bottom:0}
+.sec{border-top:10px solid #2F5D8A}
+.flat-btn{min-height:44px;padding:8px 16px!important;border-radius:14px;line-height:1.2;background:#fff!important;color:#2B1B17!important}
+#pin-keypad .flat-btn{min-height:52px}
+.flat-btn[class~="bg-[#2F5D8A]"],.flat-btn[class~="bg-[#C8453C]"],.flat-btn[class~="bg-[#F2B84B]"],.flat-btn[class~="bg-[#7A4E7E]"]{background:#C8453C!important;color:#fff!important}
+.flat-btn[class~="bg-[#E6F0FF]"],.flat-btn[class~="bg-[#FFF3CD]"]{background:#FBE3B0!important}
+.flat-btn[class~="bg-[#6FAF7B]"]{background:#BFE0C4!important}
+.flat-pill{background:#FBE3B0!important;color:#2B1B17!important}
+[class~="bg-[#E6F0FF]"],[class~="bg-[#FFF3CD]"],[class~="bg-[#E6FAF1]"],[class~="bg-[#FFE8E9]"]{background-color:#FFF3DC}
+.flat-card-tinted[class~="bg-[#6FAF7B]"]{background:#FFF8E8!important}
+#pinned-goal-banner,#onboarding-modal .flat-card>div:first-child,#shop-modal .flat-card>div:first-child,#hq-modal .flat-card>div:first-child{background:#2F5D8A!important}
+#hq-modal h2{color:#fff}
+main .w-10.h-10[class*="bg-[#"]{background:#FBE3B0!important;color:#2B1B17}
+main h2+p{color:#6B5A52!important}
+</style>
+</head>
+<body class="pb-14">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+<svg id="pup" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#2B1B17" stroke-width="2.5" stroke-linejoin="round">
+<path class="tail" d="M70 68Q94 64 88 42Q80 54 68 58Z" fill="#C98545"/><path d="M30 62Q52 52 72 62L74 88H30Z" fill="#D9995A"/>
+<path d="M33 80H45V96H33ZM58 80H70V96H58Z" fill="#FFF3DC"/>
+<path d="M20 26Q2 34 10 60Q20 62 24 44ZM66 26Q86 34 76 60Q66 62 62 44Z" fill="#7B4A2D"/>
+<ellipse cx="43" cy="42" rx="25" ry="23" fill="#D9995A"/><ellipse cx="43" cy="53" rx="15" ry="11" fill="#FFF3DC"/>
+<circle cx="34" cy="36" r="9" fill="#fff"/><circle cx="53" cy="36" r="9" fill="#fff"/><path d="M22 23Q43 -2 65 23Z" fill="#2F5D8A"/><path d="M28 64H60L44 78Z" fill="#C8453C"/></g>
+<g fill="#2B1B17"><circle cx="35" cy="37" r="3"/><circle cx="54" cy="37" r="3"/><ellipse cx="43" cy="49" rx="6" ry="4"/></g></svg>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
+
+  <!-- ================= MAIN APP CONTAINER ================= -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5">
+
+    <!-- TOP BAR (Flat Bento Strip) -->
+    <header class="flat-card p-3 sm:p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Left: Hero Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="header-avatar-chip" class="w-12 h-12 rounded-2xl border-[2.5px] border-[#2B1B17] bg-[#2F5D8A] flex items-center justify-center text-2xl shrink-0">
+          ⚡
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="header-hero-name" class="text-xl sm:text-2xl font-bold leading-none truncate">Captain Junior</h1>
+            <span id="header-rank-badge" class="flat-pill px-2.5 py-0.5 text-[11px] uppercase tracking-wider bg-[#F2B84B] text-[#2B1B17]">Sidekick</span>
+          </div>
+          <p class="text-xs font-bold text-[#2B1B17]/70 mt-1" id="header-rank-sub">0 / 100 XP to Junior Hero</p>
+        </div>
+      </div>
+
+      <!-- Center: Quick Stat Pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flat-pill bg-[#FFF3CD] px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1.5">
+          <span>🔥</span>
+          <span id="stat-streak">1</span>d
+        </div>
+        <div class="flat-pill bg-[#E6F0FF] text-[#1246A3] px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1.5">
+          <span>⭐</span>
+          <span id="stat-xp">0</span> XP
+        </div>
+        <div class="flat-pill bg-[#E6FAF1] text-[#0A6C42] px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1.5">
+          <span>💰</span>
+          ₹<span id="stat-vault-total">0</span>
+          <span class="hidden sm:inline text-[11px] opacity-80">(₹<span id="stat-vault-spend">0</span> / ₹<span id="stat-vault-save">0</span>)</span>
+        </div>
+      </div>
+
+      <!-- Right: Action Buttons -->
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-sound-toggle" class="flat-btn bg-[#FFF3DC] px-3 py-2 text-sm flex items-center gap-1" title="Toggle Sound">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button type="button" id="btn-open-shop" class="flat-btn bg-[#7A4E7E] text-white px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+          <span>🛍️</span>
+          <span>Shop</span>
+        </button>
+        <button type="button" id="btn-open-hq" class="flat-btn bg-[#2B1B17] text-[#F2B84B] px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5 relative">
+          <span>🔒</span>
+          <span>Parent HQ</span>
+          <span id="hq-nav-badge" class="hidden absolute -top-2.5 -right-2.5 min-w-[22px] h-[22px] px-1 rounded-full bg-[#C8453C] text-white text-[11px] font-extrabold border-2 border-[#2B1B17] flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- PINNED GOAL BANNER -->
+    <section id="pinned-goal-banner" class="hidden flat-card-tinted bg-[#7A4E7E] text-white p-4 mb-5 anim-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="pinned-icon" class="w-11 h-11 rounded-2xl bg-[#F2B84B] text-[#2B1B17] border-[2.5px] border-[#2B1B17] flex items-center justify-center text-2xl shrink-0">🎯</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider bg-[#2B1B17] text-[#F2B84B] px-2 py-0.5 rounded-full">Pinned Goal</span>
+              <span id="pinned-ready-pill" class="hidden text-[11px] font-extrabold uppercase bg-[#6FAF7B] text-[#2B1B17] px-2 py-0.5 rounded-full border border-[#2B1B17]">Ready!</span>
+            </div>
+            <h2 id="pinned-title" class="font-display text-lg sm:text-xl font-bold truncate mt-0.5">Wave Hello Move</h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-pinned-open-shop" class="flat-btn bg-[#F2B84B] text-[#2B1B17] px-3 py-1.5 text-xs">Open Shop</button>
+          <button type="button" id="btn-unpin-goal" class="flat-btn bg-white text-[#2B1B17] px-2.5 py-1.5 text-xs" title="Unpin">Unpin</button>
+        </div>
+      </div>
+      <div class="mt-3">
+        <div class="flex justify-between text-xs font-extrabold mb-1">
+          <span id="pinned-progress-label">0 / 50 XP</span>
+          <span id="pinned-percent-label">0%</span>
+        </div>
+        <div class="w-full h-4 bg-[#2B1B17] rounded-full p-0.5 border-2 border-[#2B1B17]">
+          <div id="pinned-progress-bar" class="h-full bg-[#F2B84B] rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENTO GRID: MASCOT CARD (LEFT) + TASK TRACKS (RIGHT) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT BENTO COLUMN (Mascot + Vault Summary) -->
+      <aside class="lg:col-span-4 space-y-5">
+
+        <!-- Reactive 2D Flat Mascot Card -->
+        <section class="flat-card p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span id="mascot-char-label" class="flat-pill bg-[#2B1B17] text-white px-3 py-1 text-[11px] uppercase tracking-wider">Thunder Striker</span>
+            <span id="mascot-speech-bubble" class="flat-pill bg-[#F2B84B] text-[#2B1B17] px-3 py-1 text-xs">Ready!</span>
+          </div>
+
+          <div id="dashboard-mascot-stage" class="bg-[#FFF3DC] border-[2.5px] border-[#2B1B17] rounded-2xl h-48 flex items-center justify-center cursor-pointer select-none overflow-hidden" title="Tap your hero!">
+            <!-- Flat SVG injected here -->
+          </div>
+
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#2B1B17]/60 mt-4 mb-2">Tap to Trigger Unlocked Moves</p>
+          <div id="mascot-moves-bar" class="flex flex-wrap gap-2"></div>
+        </section>
+
+        <!-- Flat Hero Vault Card -->
+        <section class="flat-card-tinted bg-[#6FAF7B] p-4 sm:p-5 text-[#2B1B17]">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <p class="text-[11px] font-extrabold uppercase tracking-wider opacity-80">Hero Vault Balance</p>
+              <h2 class="font-display text-3xl font-bold leading-none mt-0.5">₹<span id="card-vault-total">0</span></h2>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-[#FFFFFF] border-[2.5px] border-[#2B1B17] flex items-center justify-center text-2xl">
+              🏦
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-[#FFFFFF] border-[2.5px] border-[#2B1B17] rounded-2xl p-3">
+              <div class="text-[11px] font-extrabold opacity-70">🛍️ Spend (<span id="card-spend-pct">70</span>%)</div>
+              <div class="font-display text-xl font-bold mt-0.5">₹<span id="card-vault-spend">0</span></div>
+            </div>
+            <div class="bg-[#FFFFFF] border-[2.5px] border-[#2B1B17] rounded-2xl p-3">
+              <div class="text-[11px] font-extrabold opacity-70">💚 Save (<span id="card-save-pct">30</span>%)</div>
+              <div class="font-display text-xl font-bold mt-0.5 text-[#0A6C42]">₹<span id="card-vault-save">0</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- New Day Action -->
+        <button type="button" id="btn-new-day" class="flat-btn w-full bg-[#FFFFFF] hover:bg-[#FFF3CD] py-3 text-sm flex items-center justify-center gap-2">
+          <span>🌅</span>
+          <span>Start a New Day (Reset Checkmarks)</span>
+        </button>
+
+      </aside>
+
+      <!-- RIGHT BENTO COLUMN (3 Distinct Task Tracks) -->
+      <main class="lg:col-span-8 space-y-5">
+
+        <!-- Optional Suit Up Lock Banner -->
+        <div id="suit-up-lock-banner" class="hidden flat-card-tinted bg-[#2B1B17] text-white p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🛡️</span>
+            <div>
+              <h3 class="font-display text-base sm:text-lg font-bold text-[#F2B84B]">Suit Up to Unlock Paid Missions!</h3>
+              <p class="text-xs font-semibold text-white/85">Finish all Training Academy habits first to unlock ₹ Missions and Flash Jobs.</p>
+            </div>
+          </div>
+          <span id="suit-up-lock-count" class="flat-pill bg-[#F2B84B] text-[#2B1B17] px-3 py-1 text-xs">0 / 0 Done</span>
+        </div>
+
+        <!-- TRACK 1: HERO TRAINING (Electric Blue #2F5D8A) -->
+        <section class="flat-card sec" style="--c:#C8453C p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-[#2F5D8A] text-white border-[2.5px] border-[#2B1B17] flex items-center justify-center text-xl">🛡️</div>
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold leading-none">Training Academy</h2>
+                <p class="text-xs font-bold text-[#2F5D8A] mt-0.5">Daily Discipline • XP Only</p>
+              </div>
+            </div>
+            <span id="training-count-pill" class="flat-pill bg-[#E6F0FF] text-[#1246A3] px-3 py-1 text-xs">0 / 0 Done</span>
+          </div>
+          <div id="list-training" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- TRACK 2: HERO MISSIONS (Sunshine Yellow #F2B84B) -->
+        <section class="flat-card sec" style="--c:#2F5D8A p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-[#F2B84B] text-[#2B1B17] border-[2.5px] border-[#2B1B17] flex items-center justify-center text-xl">💰</div>
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold leading-none">City Missions</h2>
+                <p class="text-xs font-bold text-[#9A6B00] mt-0.5">Recurring Paid Chores • Earns ₹</p>
+              </div>
+            </div>
+            <span id="mission-count-pill" class="flat-pill bg-[#FFF3CD] text-[#7A5200] px-3 py-1 text-xs">0 Active</span>
+          </div>
+          <div id="list-mission" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- TRACK 3: FLASH MISSIONS (Coral Red #C8453C) -->
+        <section class="flat-card sec" style="--c:#F2B84B p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-[#C8453C] text-white border-[2.5px] border-[#2B1B17] flex items-center justify-center text-xl">⚡</div>
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold leading-none">Rescue Alerts</h2>
+                <p class="text-xs font-bold text-[#B8252A] mt-0.5">One-Off Quick Jobs • Bonus ₹ (Clears on Approval)</p>
+              </div>
+            </div>
+            <span id="flash-count-pill" class="flat-pill bg-[#FFE8E9] text-[#B8252A] px-3 py-1 text-xs">0 Active</span>
+          </div>
+          <div id="list-flash" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= SELF-ONBOARDING WIZARD MODAL ================= -->
+  <div id="onboarding-modal" class="modal-backdrop hidden">
+    <div class="flat-card w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden anim-pop">
+      <!-- Header -->
+      <div class="bg-[#2F5D8A] text-white p-4 sm:p-5 border-b-[2.5px] border-[#2B1B17] flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <span id="ob-step-badge" class="flat-pill bg-[#F2B84B] text-[#2B1B17] px-2.5 py-0.5 text-[11px] uppercase">Step 1 of 3</span>
+          <h2 id="ob-step-heading" class="font-display text-2xl font-bold mt-1 leading-tight">Build Your Superhero!</h2>
+        </div>
+        <button type="button" id="btn-ob-close" class="hidden flat-btn bg-white text-[#2B1B17] px-3 py-1.5 text-xs">Close</button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="bg-[#FFF3DC] px-5 py-2.5 border-b-[2.5px] border-[#2B1B17] flex gap-2 shrink-0">
+        <div id="ob-seg-1" class="h-2.5 flex-1 rounded-full bg-[#F2B84B] border-2 border-[#2B1B17]"></div>
+        <div id="ob-seg-2" class="h-2.5 flex-1 rounded-full bg-white border-2 border-[#2B1B17]"></div>
+        <div id="ob-seg-3" class="h-2.5 flex-1 rounded-full bg-white border-2 border-[#2B1B17]"></div>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-5">
+        <!-- Step 1 -->
+        <div id="ob-panel-1" class="space-y-4">
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider mb-2">1. Pick Your Hero Mascot</label>
+            <div id="ob-mascot-grid" class="grid grid-cols-3 gap-2.5"></div>
+          </div>
+          <div>
+            <label for="ob-name-input" class="block text-xs font-extrabold uppercase tracking-wider mb-1.5">2. Your Superhero Name</label>
+            <input id="ob-name-input" type="text" maxlength="24" placeholder="e.g., Captain Spark" class="flat-input w-full px-4 py-2.5 text-base" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider mb-2">3. Pick Suit Color (Updates Live!)</label>
+            <div id="ob-color-grid" class="grid grid-cols-5 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="ob-panel-2" class="hidden space-y-3">
+          <div class="bg-[#E6F0FF] border-[2.5px] border-[#2B1B17] rounded-2xl p-3 text-xs sm:text-sm font-bold text-[#1246A3]">
+            Tap the daily <strong>Training Academy (XP)</strong> habits you will do every day!
+          </div>
+          <div id="ob-training-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Step 3 -->
+        <div id="ob-panel-3" class="hidden space-y-3">
+          <div class="bg-[#FFF3CD] border-[2.5px] border-[#2B1B17] rounded-2xl p-3 text-xs sm:text-sm font-bold text-[#7A5200]">
+            Optional: Pick starting paid <strong>City Missions (₹)</strong> or skip and add them later in Parent HQ!
+          </div>
+          <div id="ob-mission-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="bg-white p-4 border-t-[2.5px] border-[#2B1B17] flex items-center justify-between shrink-0">
+        <button type="button" id="btn-ob-back" class="flat-btn bg-[#FFF3DC] px-4 py-2.5 text-sm invisible">← Back</button>
+        <button type="button" id="btn-ob-next" class="flat-btn bg-[#6FAF7B] text-[#2B1B17] px-6 py-2.5 text-sm">Next Step →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= REWARD SHOP MODAL ================= -->
+  <div id="shop-modal" class="modal-backdrop hidden">
+    <div class="flat-card w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden anim-pop">
+      <div class="bg-[#7A4E7E] text-white p-4 sm:p-5 border-b-[2.5px] border-[#2B1B17] flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h2 class="font-display text-2xl font-bold leading-none">🛍️ Reward Shop</h2>
+          <p class="text-xs font-bold text-white/90 mt-1">Unlock moves, suit colors &amp; real-life perks using Shield XP!</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="flat-pill bg-[#F2B84B] text-[#2B1B17] px-3 py-1 text-xs">⭐ <span id="shop-xp-balance">0</span> XP</span>
+          <button type="button" id="btn-close-shop" class="flat-btn bg-white text-[#2B1B17] px-3.5 py-2 text-xs sm:text-sm">Done</button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="bg-[#FFF3DC] px-4 py-3 border-b-[2.5px] border-[#2B1B17] flex flex-wrap gap-2 shrink-0">
+        <button type="button" data-shop-tab="moves" class="shop-tab-btn flat-btn px-3.5 py-2 text-xs sm:text-sm bg-[#7A4E7E] text-white">🕺 Hero Moves</button>
+        <button type="button" data-shop-tab="suits" class="shop-tab-btn flat-btn px-3.5 py-2 text-xs sm:text-sm bg-white text-[#2B1B17]">🎨 Suit Colors</button>
+        <button type="button" data-shop-tab="perks" class="shop-tab-btn flat-btn px-3.5 py-2 text-xs sm:text-sm bg-white text-[#2B1B17]">🎁 Real-Life Perks</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+        <div id="shop-panel-moves" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="shop-panel-suits" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="shop-panel-perks" class="hidden space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PIN LOCK MODAL ================= -->
+  <div id="pin-modal" class="modal-backdrop hidden">
+    <div id="pin-box" class="flat-card w-full max-w-xs p-5 anim-pop">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display text-xl font-bold">🔒 Parent HQ PIN</h2>
+        <button type="button" id="btn-close-pin" class="flat-btn bg-[#FFF3DC] px-2.5 py-1 text-xs">✕</button>
+      </div>
+      <p class="text-xs font-bold text-[#2B1B17]/70 mb-3">Enter your 4-digit PIN to unlock.</p>
+
+      <div id="pin-dots" class="flex justify-center gap-2.5 mb-3">
+        <div class="w-11 h-12 rounded-2xl border-[2.5px] border-[#2B1B17] bg-[#FFF3DC] flex items-center justify-center text-xl font-black"></div>
+        <div class="w-11 h-12 rounded-2xl border-[2.5px] border-[#2B1B17] bg-[#FFF3DC] flex items-center justify-center text-xl font-black"></div>
+        <div class="w-11 h-12 rounded-2xl border-[2.5px] border-[#2B1B17] bg-[#FFF3DC] flex items-center justify-center text-xl font-black"></div>
+        <div class="w-11 h-12 rounded-2xl border-[2.5px] border-[#2B1B17] bg-[#FFF3DC] flex items-center justify-center text-xl font-black"></div>
+      </div>
+
+      <p id="pin-error-msg" class="hidden text-center text-xs font-extrabold text-[#C8453C] mb-3">Wrong PIN! Try again.</p>
+
+      <div id="pin-keypad" class="grid grid-cols-3 gap-2"></div>
+    </div>
+  </div>
+
+  <!-- ================= PARENT HQ MODAL ================= -->
+  <div id="hq-modal" class="modal-backdrop hidden">
+    <div class="flat-card w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden anim-pop">
+      <div class="bg-[#2B1B17] text-white p-4 sm:p-5 border-b-[2.5px] border-[#2B1B17] flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-[#F2B84B] leading-none">🏢 Parent HQ</h2>
+          <p class="text-xs font-bold text-white/75 mt-1">Approve missions, manage tasks &amp; configure Vault rules</p>
+        </div>
+        <button type="button" id="btn-close-hq" class="flat-btn bg-white text-[#2B1B17] px-4 py-2 text-xs sm:text-sm">Done</button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="bg-[#FFF3DC] px-4 py-3 border-b-[2.5px] border-[#2B1B17] flex flex-wrap gap-2 shrink-0">
+        <button type="button" data-hq-tab="approvals" class="hq-tab-btn flat-btn px-3.5 py-2 text-xs sm:text-sm bg-[#F2B84B] text-[#2B1B17]">✅ Approvals (<span id="hq-pending-count">0</span>)</button>
+        <button type="button" data-hq-tab="manage" class="hq-tab-btn flat-btn px-3.5 py-2 text-xs sm:text-sm bg-white text-[#2B1B17]">📋 Manage Tasks</button>
+        <button type="button" data-hq-tab="settings" class="hq-tab-btn flat-btn px-3.5 py-2 text-xs sm:text-sm bg-white text-[#2B1B17]">⚙️ Settings</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+        <!-- TAB 1: APPROVALS -->
+        <div id="hq-panel-approvals" class="space-y-3"></div>
+
+        <!-- TAB 2: MANAGE TASKS + QUICK SORT HELPER -->
+        <div id="hq-panel-manage" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display text-lg font-bold">All Tasks &amp; Habits</h3>
+            <button type="button" id="btn-open-task-form" class="flat-btn bg-[#6FAF7B] text-[#2B1B17] px-4 py-2 text-xs sm:text-sm">+ Add Task</button>
+          </div>
+
+          <!-- Add/Edit Form -->
+          <div id="task-form-box" class="hidden flat-card-tinted bg-[#F4F8FF] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 id="task-form-heading" class="font-display text-base font-bold">Add New Task</h4>
+              <button type="button" id="btn-cancel-task-form" class="text-xs font-extrabold underline cursor-pointer">Cancel</button>
+            </div>
+            <input type="hidden" id="form-task-id" />
+
+            <div>
+              <label for="form-task-title" class="block text-xs font-extrabold uppercase mb-1">Task Name</label>
+              <input id="form-task-title" type="text" placeholder="e.g., Match clean socks, Wipe dining table" class="flat-input w-full px-3.5 py-2 text-sm" />
+            </div>
+
+            <!-- 2-Question Quick Sort Helper -->
+            <div class="bg-white border-[2.5px] border-[#2B1B17] rounded-2xl p-3 space-y-2.5">
+              <p class="text-xs font-extrabold text-[#2F5D8A] uppercase">🧭 Quick Sort Helper</p>
+              <div class="space-y-1.5">
+                <p class="text-xs font-bold">Q1: Is this mainly his own routine or self-care?</p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="btn-qs-1-yes" class="flat-btn bg-[#E6F0FF] text-[#1246A3] px-3 py-1 text-xs">Yes → Training Academy (XP)</button>
+                  <button type="button" id="btn-qs-1-no" class="flat-btn bg-[#FFF3CD] text-[#7A5200] px-3 py-1 text-xs">No → Extra Help</button>
+                </div>
+              </div>
+              <div id="qs-step-2" class="hidden pt-2 border-t-2 border-dashed border-[#2B1B17]/20 space-y-1.5">
+                <p class="text-xs font-bold">Q2: Is it a one-time quick favor right now?</p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="btn-qs-2-yes" class="flat-btn bg-[#FFE8E9] text-[#B8252A] px-3 py-1 text-xs">Yes → Rescue Alert (₹)</button>
+                  <button type="button" id="btn-qs-2-no" class="flat-btn bg-[#FFF3CD] text-[#7A5200] px-3 py-1 text-xs">No → City Mission (₹)</button>
+                </div>
+              </div>
+              <p id="qs-result-pill" class="hidden text-xs font-extrabold text-[#0A6C42] bg-[#E6FAF1] border-2 border-[#2B1B17] rounded-xl px-3 py-1.5"></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label for="form-task-type" class="block text-xs font-extrabold uppercase mb-1">Track Type</label>
+                <select id="form-task-type" class="flat-input w-full px-3 py-2 text-sm">
+                  <option value="training">🛡️ Training Academy (XP)</option>
+                  <option value="mission">💰 City Mission (₹)</option>
+                  <option value="flash">⚡ Rescue Alert (One-Off ₹)</option>
+                </select>
+              </div>
+              <div>
+                <label for="form-task-icon" class="block text-xs font-extrabold uppercase mb-1">Icon</label>
+                <select id="form-task-icon" class="flat-input w-full px-3 py-2 text-sm">
+                  <option value="🪥">🪥 Brush</option>
+                  <option value="🛏️">🛏️ Bed</option>
+                  <option value="📖">📖 Read</option>
+                  <option value="🎒">🎒 Bag</option>
+                  <option value="📚">📚 Homework</option>
+                  <option value="🧸">🧸 Toys</option>
+                  <option value="🧺">🧺 Towels</option>
+                  <option value="🌱">🌱 Plants</option>
+                  <option value="🛒">🛒 Groceries</option>
+                  <option value="🧹">🧹 Sweep</option>
+                  <option value="🧦">🧦 Socks</option>
+                  <option value="⚡">⚡ Flash</option>
+                </select>
+              </div>
+              <div>
+                <label id="form-reward-label" for="form-task-reward" class="block text-xs font-extrabold uppercase mb-1">Reward (XP)</label>
+                <input id="form-task-reward" type="number" min="1" max="500" value="20" class="flat-input w-full px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" id="btn-save-task" class="flat-btn bg-[#2F5D8A] text-white px-5 py-2 text-sm">Save Task</button>
+            </div>
+          </div>
+
+          <div id="hq-manage-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- TAB 3: SETTINGS -->
+        <div id="hq-panel-settings" class="hidden space-y-4">
+          <div class="flat-card p-4 space-y-3">
+            <h3 class="font-display text-lg font-bold">Hero Profile &amp; PIN</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="set-hero-name" class="block text-xs font-extrabold uppercase mb-1">Hero Name</label>
+                <input id="set-hero-name" type="text" class="flat-input w-full px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="set-pin" class="block text-xs font-extrabold uppercase mb-1">4-Digit Parent PIN</label>
+                <input id="set-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" class="flat-input w-full px-3 py-2 text-sm tracking-widest" />
+              </div>
+            </div>
+
+            <label class="flex items-center justify-between gap-3 p-3 bg-[#FFF3DC] border-2 border-[#2B1B17] rounded-2xl cursor-pointer">
+              <div>
+                <div class="text-sm font-extrabold">Suit Up Lock</div>
+                <div class="text-xs font-bold opacity-70">Lock paid ₹ Missions until all Training Academy habits are done</div>
+              </div>
+              <input id="set-suit-lock" type="checkbox" class="w-5 h-5 accent-[#2F5D8A]" />
+            </label>
+
+            <div>
+              <div class="flex justify-between text-xs font-extrabold uppercase mb-1">
+                <span>Spend Jar: <span id="set-spend-lbl">70</span>%</span>
+                <span>Save Jar: <span id="set-save-lbl">30</span>%</span>
+              </div>
+              <input id="set-spend-range" type="range" min="0" max="100" step="10" class="w-full accent-[#6FAF7B]" />
+            </div>
+
+            <div class="flex justify-end">
+              <button type="button" id="btn-save-settings" class="flat-btn bg-[#2F5D8A] text-white px-5 py-2 text-sm">Save Settings</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" id="btn-cash-out" class="flat-btn bg-[#F2B84B] text-[#2B1B17] py-3 px-3 text-xs sm:text-sm">
+              Cash Out Spend (₹<span id="set-cashout-amt">0</span>)
+            </button>
+            <button type="button" id="btn-rerun-creator" class="flat-btn bg-[#7A4E7E] text-white py-3 px-3 text-xs sm:text-sm">
+              Re-run Hero Creator
+            </button>
+            <button type="button" id="btn-reset-demo" class="flat-btn bg-[#C8453C] text-white py-3 px-3 text-xs sm:text-sm">
+              Reset Demo Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= APPLICATION LOGIC ================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'superhero_habit_tracker_v1';
+
+      const RANKS = [
+        { name: 'Sidekick', minXP: 0 },
+        { name: 'Junior Hero', minXP: 100 },
+        { name: 'Captain', minXP: 250 },
+        { name: 'Super Legend', minXP: 500 }
+      ];
+
+      const HERO_MASCOTS = [
+        { id: 'thunder', name: 'Thunder Striker', icon: '⚡' },
+        { id: 'solar', name: 'Solar Shield', icon: '🛡️' },
+        { id: 'rocket', name: 'Rocket Zoom', icon: '🚀' }
+      ];
+
+      const SUIT_COLORS = [
+        { id: 'blue', name: 'Electric Blue', primary: '#2F5D8A', dark: '#1E3F61', cape: '#C8453C', accent: '#F2B84B', cost: 0 },
+        { id: 'yellow', name: 'Sunshine Gold', primary: '#F2B84B', dark: '#C49300', cape: '#2F5D8A', accent: '#2B1B17', cost: 0 },
+        { id: 'coral', name: 'Coral Blaze', primary: '#C8453C', dark: '#B8252A', cape: '#F2B84B', accent: '#FFFFFF', cost: 0 },
+        { id: 'mint', name: 'Mint Force', primary: '#6FAF7B', dark: '#0B8A54', cape: '#7A4E7E', accent: '#F2B84B', cost: 80 },
+        { id: 'violet', name: 'Pop Violet', primary: '#7A4E7E', dark: '#5B21B6', cape: '#F2B84B', accent: '#6FAF7B', cost: 150 }
+      ];
+
+      const HERO_MOVES = [
+        { id: 'hop', name: 'Happy Hop', icon: '🦘', cost: 0, msg: 'Boing!' },
+        { id: 'wave', name: 'Wave Hello', icon: '👋', cost: 50, msg: 'Hey Hero!' },
+        { id: 'flex', name: 'Power Flex', icon: '💪', cost: 100, msg: 'So Strong!' },
+        { id: 'dance', name: 'Dance Party', icon: '🕺', cost: 180, msg: 'Party Time!' },
+        { id: 'flip', name: 'Victory Flip', icon: '🤸', cost: 300, msg: 'WHOA!' }
+      ];
+
+      const REAL_PERKS = [
+        { id: 'perk_movie', name: 'Pick Weekend Movie', icon: '🎬', cost: 100 },
+        { id: 'perk_game', name: '30 Min Extra Play Time', icon: '🎮', cost: 200 },
+        { id: 'perk_dinner', name: 'Pick Family Dinner', icon: '🍕', cost: 350 }
+      ];
+
+      const ONBOARD_TRAINING = [
+        { title: 'Brush Teeth', icon: '🪥', reward: 20 },
+        { title: 'Make Bed', icon: '🛏️', reward: 20 },
+        { title: 'Read 15 Mins', icon: '📖', reward: 25 },
+        { title: 'Pack School Bag', icon: '🎒', reward: 15 },
+        { title: 'Finish Homework', icon: '📚', reward: 30 },
+        { title: 'Put Away Toys', icon: '🧸', reward: 15 }
+      ];
+
+      const ONBOARD_MISSIONS = [
+        { title: 'Fold Towels', icon: '🧺', reward: 15 },
+        { title: 'Water Plants', icon: '🌱', reward: 10 },
+        { title: 'Sort Groceries', icon: '🛒', reward: 20 }
+      ];
+
+      function createDefaultState() {
+        return {
+          onboarded: false,
+          heroName: 'Captain Junior',
+          heroMascotId: 'thunder',
+          suitColorId: 'blue',
+          pin: '9512',
+          xp: 0,
+          streak: 1,
+          vaultSpend: 0,
+          vaultSave: 0,
+          spendSplitPct: 70,
+          suitUpLock: false,
+          soundOn: true,
+          unlockedMoves: ['hop'],
+          unlockedSuits: ['blue', 'yellow', 'coral'],
+          redeemedPerks: [],
+          pinnedGoal: { type: 'move', id: 'wave' },
+          tasks: [
+            { id: 't1', type: 'training', title: 'Brush Teeth', icon: '🪥', reward: 20, status: 'todo' },
+            { id: 't2', type: 'training', title: 'Make Bed', icon: '🛏️', reward: 20, status: 'todo' },
+            { id: 't3', type: 'training', title: 'Read 15 Mins', icon: '📖', reward: 25, status: 'todo' },
+            { id: 'm1', type: 'mission', title: 'Fold Towels', icon: '🧺', reward: 15, status: 'todo' },
+            { id: 'm2', type: 'mission', title: 'Water Plants', icon: '🌱', reward: 10, status: 'todo' },
+            { id: 'f1', type: 'flash', title: 'Bring clothes from balcony', icon: '⚡', reward: 15, status: 'todo' }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          if (parsed.pin === '1234') parsed.pin = def.pin;
+          return Object.assign({}, def, parsed, {
+            xp: Math.max(0, Number(parsed.xp) || 0),
+            vaultSpend: Math.max(0, Number(parsed.vaultSpend) || 0),
+            vaultSave: Math.max(0, Number(parsed.vaultSave) || 0),
+            unlockedMoves: Array.isArray(parsed.unlockedMoves) ? parsed.unlockedMoves : def.unlockedMoves,
+            unlockedSuits: Array.isArray(parsed.unlockedSuits) ? parsed.unlockedSuits : def.unlockedSuits,
+            redeemedPerks: Array.isArray(parsed.redeemedPerks) ? parsed.redeemedPerks : [],
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : def.tasks
+          });
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('localStorage save failed', err);
+        }
+      }
+
+      let state = loadState();
+      let audioCtx = null;
+      let mascotTimer = null;
+      let activeShopTab = 'moves';
+      let activeHQTab = 'approvals';
+      let enteredPin = '';
+
+      // Onboarding draft
+      let obStep = 1;
+      let obDraft = {
+        mascotId: 'thunder',
+        name: 'Captain Junior',
+        suitColorId: 'blue',
+        trainingIdxs: [0, 1, 2, 3],
+        missionIdxs: [0, 1]
+      };
+
+      // ================= AUDIO & CONFETTI =================
+      function playChime(kind) {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const freqs = kind === 'coin' ? [587, 880, 1175] : kind === 'undo' ? [340, 260] : [523, 659, 784];
+          freqs.forEach((f, i) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now + i * 0.07);
+            g.gain.setValueAtTime(0.001, now + i * 0.07);
+            g.gain.exponentialRampToValueAtTime(0.12, now + i * 0.07 + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.22);
+            osc.connect(g);
+            g.connect(audioCtx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.24);
+          });
+        } catch (e) {}
+      }
+
+      const confCanvas = document.getElementById('confetti-canvas');
+      const confCtx = confCanvas.getContext('2d');
+      let confParticles = [];
+      let confRAF = null;
+
+      function resizeConfetti() {
+        confCanvas.width = window.innerWidth;
+        confCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      function fireConfetti(count) {
+        const colors = ['#2F5D8A', '#F2B84B', '#C8453C', '#6FAF7B', '#7A4E7E'];
+        for (let i = 0; i < (count || 45); i++) {
+          confParticles.push({
+            x: window.innerWidth / 2 + (Math.random() - 0.5) * 200,
+            y: window.innerHeight * 0.32,
+            vx: (Math.random() - 0.5) * 11,
+            vy: -Math.random() * 10 - 3,
+            size: 6 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 12,
+            life: 1
+          });
+        }
+        if (!confRAF) stepConfetti();
+      }
+
+      function stepConfetti() {
+        confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        confParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35;
+          p.rot += p.vRot;
+          p.life -= 0.015;
+          confCtx.save();
+          confCtx.translate(p.x, p.y);
+          confCtx.rotate((p.rot * Math.PI) / 180);
+          confCtx.globalAlpha = Math.max(0, p.life);
+          confCtx.fillStyle = p.color;
+          confCtx.font = p.size * 2.5 + 'px sans-serif';
+          confCtx.fillText('★', -p.size, p.size);
+          confCtx.restore();
+        });
+        confParticles = confParticles.filter(p => p.life > 0 && p.y < confCanvas.height + 20);
+        if (confParticles.length > 0) {
+          confRAF = requestAnimationFrame(stepConfetti);
+        } else {
+          confRAF = null;
+          confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        }
+      }
+
+      function showToast(msg, bg) {
+        const wrap = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const bgColor = bg === 'yellow' ? 'bg-[#F2B84B] text-[#2B1B17]' :
+                        bg === 'mint' ? 'bg-[#6FAF7B] text-[#2B1B17]' :
+                        bg === 'coral' ? 'bg-[#C8453C] text-white' :
+                        'bg-[#2B1B17] text-white';
+        el.className = `${bgColor} border-[2.5px] border-[#2B1B17] rounded-2xl px-4 py-2.5 text-sm font-extrabold text-center anim-pop`;
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, ch => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+      }
+
+      // ================= FLAT 2D SVG MASCOT GENERATOR =================
+      function buildMascotSVG(mascotId, suitColorId) {
+        const c = SUIT_COLORS.find(x => x.id === suitColorId) || SUIT_COLORS[0];
+        const L = 'stroke="#2B1B17" stroke-width="2" stroke-linejoin="round"';
+        const look = {
+          thunder: { hair: '#6B3A22', skin: '#F6C29A', top: `<path d="M27 30Q22 6 46 9Q52 2 62 10Q78 10 73 31Q64 19 55 22L51 16L45 23Q35 20 27 30Z" fill="#6B3A22" ${L}/>`, mark: '<path d="M52 63L44 73H49L47 80L57 69H51Z"' },
+          solar: { hair: '#7B4A2D', skin: '#E9AE82', top: `<path d="M26 36Q20 6 50 8Q80 6 74 36L78 58L68 52L69 27Q52 25 42 17Q38 26 31 28L32 52L22 58Z" fill="#7B4A2D" ${L}/><path d="M29 20Q50 7 71 20" fill="none" stroke="${c.accent}" stroke-width="5"/>`, mark: '<circle cx="50" cy="71" r="7"' },
+          rocket: { hair: '#C25A2C', skin: '#FAD0AC', top: `<path d="M27 28Q28 4 50 5Q72 4 73 28Z" fill="#FFF3DC" ${L}/><path d="M27 28Q27 16 36 10L36 27Z M73 28Q73 16 64 10L64 27Z" fill="${c.primary}" ${L}/><path d="M24 27H78Q82 34 70 34L24 31Z" fill="${c.primary}" ${L}/><path d="M50 11L57 23H43Z" fill="${c.primary}"/>`, mark: '<path d="M50 62L57 79L50 74L43 79Z"' }
+        };
+        const h = look[mascotId] || look.thunder;
+        const eye = x => `<circle cx="${x}" cy="35" r="8" fill="#fff" ${L}/><circle cx="${x + 1}" cy="36" r="2.6" fill="#2B1B17"/>`;
+        return `
+          <svg viewBox="0 0 100 106" class="mascot-svg w-full h-full">
+            <path class="cape-el" d="M36 58L14 96Q32 90 50 92Q68 90 86 96L64 58Z" fill="${c.cape}" ${L}/>
+            <path d="M39 82H48V97H39ZM52 82H61V97H52Z" fill="#4A3B5C" ${L}/>
+            <path d="M48 93V101H33Q33 93 39 93ZM52 93V101H67Q67 93 61 93Z" fill="${c.dark}" ${L}/>
+            <path d="M36 60L20 74L25 80L40 69Z" fill="${c.primary}" ${L}/><circle cx="22" cy="78" r="5" fill="${h.skin}" ${L}/>
+            <g class="arm-right"><path d="M64 60L80 74L75 80L60 69Z" fill="${c.primary}" ${L}/><circle cx="78" cy="78" r="5" fill="${h.skin}" ${L}/></g>
+            <path d="M37 58Q50 53 63 58L66 85H34Z" fill="${c.primary}" ${L}/>
+            ${h.mark} fill="${c.accent}" ${L}/>
+            <ellipse cx="50" cy="37" rx="23" ry="21" fill="${h.skin}" ${L}/>
+            ${h.top}
+            ${eye(41)}${eye(59)}
+            <ellipse cx="51" cy="45" rx="5" ry="3.6" fill="#E8917A" ${L}/>
+            <path d="M42 50Q50 57 59 50" fill="none" ${L}/>
+          </svg>`;
+      }
+
+      function triggerMascotMove(moveId, bubbleText) {
+        const stage = document.getElementById('dashboard-mascot-stage');
+        const bubble = document.getElementById('mascot-speech-bubble');
+        if (!stage) return;
+        const svg = stage.querySelector('svg');
+        if (!svg) return;
+
+        if (bubble) bubble.textContent = bubbleText || 'Woohoo!';
+        svg.classList.remove('mascot-idle', 'mascot-hop', 'mascot-wave', 'mascot-flex', 'mascot-dance', 'mascot-flip');
+        void svg.offsetWidth;
+        if (bubbleText && bubbleText.startsWith('+')) burst('POW!');
+        if (bubbleText && bubbleText.includes('Earned')) burst('BOOM!');
+        if (bubbleText === 'Sent to HQ!') {
+          const pup = document.getElementById('pup');
+          pup.classList.remove('run'); void pup.getBoundingClientRect(); pup.classList.add('run');
+        }
+        svg.classList.add('mascot-' + moveId);
+
+        if (mascotTimer) clearTimeout(mascotTimer);
+        mascotTimer = setTimeout(() => {
+          svg.classList.remove('mascot-hop', 'mascot-wave', 'mascot-flex', 'mascot-dance', 'mascot-flip');
+          svg.classList.add('mascot-idle');
+          if (bubble) bubble.textContent = 'Ready!';
+        }, 1900);
+      }
+
+      function getRankInfo(xp) {
+        for (let i = RANKS.length - 1; i >= 0; i--) {
+          if (xp >= RANKS[i].minXP) {
+            return { current: RANKS[i], next: RANKS[i + 1] || null };
+          }
+        }
+        return { current: RANKS[0], next: RANKS[1] };
+      }
+
+      // ================= RENDER MAIN DASHBOARD =================
+      let lastRank = null, lastXP = 0;
+      function burst(text) {
+        const el = document.createElement('div');
+        el.className = 'burst'; el.textContent = text;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1600);
+      }
+
+      function renderAll() {
+        const mascotMeta = HERO_MASCOTS.find(m => m.id === state.heroMascotId) || HERO_MASCOTS[0];
+        const suitMeta = SUIT_COLORS.find(c => c.id === state.suitColorId) || SUIT_COLORS[0];
+        const rankInfo = getRankInfo(state.xp);
+        const totalVault = state.vaultSpend + state.vaultSave;
+
+        // Top Bar
+        const chip = document.getElementById('header-avatar-chip');
+        chip.textContent = mascotMeta.icon;
+        chip.style.backgroundColor = suitMeta.primary;
+        document.getElementById('header-hero-name').textContent = state.heroName;
+        document.getElementById('header-rank-badge').textContent = rankInfo.current.name;
+        document.getElementById('header-rank-sub').textContent = rankInfo.next
+          ? `${state.xp} / ${rankInfo.next.minXP} XP to ${rankInfo.next.name}`
+          : 'Max Hero Rank!';
+
+        document.getElementById('stat-streak').textContent = state.streak;
+        document.getElementById('stat-xp').textContent = state.xp;
+        document.getElementById('stat-vault-total').textContent = totalVault;
+        document.getElementById('stat-vault-spend').textContent = state.vaultSpend;
+        document.getElementById('stat-vault-save').textContent = state.vaultSave;
+        document.getElementById('sound-icon').textContent = state.soundOn ? '🔊' : '🔇';
+
+        // Pending badge
+        const pendingCount = state.tasks.filter(t => t.status === 'pending').length;
+        const navBadge = document.getElementById('hq-nav-badge');
+        navBadge.textContent = pendingCount;
+        navBadge.classList.toggle('hidden', pendingCount === 0);
+
+        // Vault Card
+        document.getElementById('card-vault-total').textContent = totalVault;
+        document.getElementById('card-vault-spend').textContent = state.vaultSpend;
+        document.getElementById('card-vault-save').textContent = state.vaultSave;
+        document.getElementById('card-spend-pct').textContent = state.spendSplitPct;
+        document.getElementById('card-save-pct').textContent = 100 - state.spendSplitPct;
+
+        // Mascot Card
+        document.getElementById('mascot-char-label').textContent = mascotMeta.name;
+        const stage = document.getElementById('dashboard-mascot-stage');
+        const look = state.heroMascotId + state.suitColorId;
+        if (stage.dataset.look !== look) { stage.dataset.look = look; stage.innerHTML = buildMascotSVG(state.heroMascotId, state.suitColorId);
+        stage.querySelector('svg').classList.add('mascot-idle'); }
+        if (lastRank && lastRank !== rankInfo.current.name && state.xp > lastXP) burst('RANK UP!');
+        lastRank = rankInfo.current.name; lastXP = state.xp;
+
+        // Moves Bar
+        const movesBar = document.getElementById('mascot-moves-bar');
+        movesBar.innerHTML = HERO_MOVES.map(m => {
+          const unlocked = state.unlockedMoves.includes(m.id);
+          if (unlocked) {
+            return `<button type="button" data-trigger-move="${m.id}" data-move-msg="${m.msg}" class="flat-btn bg-[#E6F0FF] hover:bg-[#F2B84B] px-2.5 py-1 text-xs">${m.icon} ${m.name}</button>`;
+          }
+          return `<button type="button" data-goto-shop="moves" class="flat-btn bg-[#F4F4F4] text-[#2B1B17]/50 px-2.5 py-1 text-xs">🔒 ${m.cost} XP</button>`;
+        }).join('');
+
+        // Pinned Goal Banner
+        renderPinnedGoal();
+
+        // Tasks
+        const trainings = state.tasks.filter(t => t.type === 'training');
+        const missions = state.tasks.filter(t => t.type === 'mission');
+        const flashes = state.tasks.filter(t => t.type === 'flash');
+
+        const trainingsDone = trainings.filter(t => t.status === 'done').length;
+        const allTrainingDone = trainings.length === 0 || trainingsDone === trainings.length;
+        const paidLocked = state.suitUpLock && !allTrainingDone;
+
+        document.getElementById('suit-up-lock-banner').classList.toggle('hidden', !paidLocked);
+        document.getElementById('suit-up-lock-count').textContent = `${trainingsDone} / ${trainings.length} Done`;
+
+        document.getElementById('training-count-pill').textContent = `${trainingsDone} / ${trainings.length} Done`;
+        document.getElementById('mission-count-pill').textContent = `${missions.length} Active`;
+        document.getElementById('flash-count-pill').textContent = `${flashes.length} Active`;
+
+        renderTrainingList(trainings);
+        renderPaidList('list-mission', missions, 'mission', paidLocked);
+        renderPaidList('list-flash', flashes, 'flash', paidLocked);
+      }
+
+      function renderPinnedGoal() {
+        const banner = document.getElementById('pinned-goal-banner');
+        if (!state.pinnedGoal) {
+          banner.classList.add('hidden');
+          return;
+        }
+        let item = null;
+        if (state.pinnedGoal.type === 'move') {
+          const m = HERO_MOVES.find(x => x.id === state.pinnedGoal.id);
+          if (m) item = { title: m.name + ' Move', icon: m.icon, cost: m.cost };
+        } else if (state.pinnedGoal.type === 'suit') {
+          const s = SUIT_COLORS.find(x => x.id === state.pinnedGoal.id);
+          if (s) item = { title: s.name + ' Suit', icon: '🎨', cost: s.cost };
+        } else if (state.pinnedGoal.type === 'perk') {
+          const p = REAL_PERKS.find(x => x.id === state.pinnedGoal.id);
+          if (p) item = { title: p.name, icon: p.icon, cost: p.cost };
+        }
+        if (!item) {
+          banner.classList.add('hidden');
+          return;
+        }
+        const pct = item.cost <= 0 ? 100 : Math.min(100, Math.round((state.xp / item.cost) * 100));
+        const ready = state.xp >= item.cost;
+        document.getElementById('pinned-icon').textContent = item.icon;
+        document.getElementById('pinned-title').textContent = item.title;
+        document.getElementById('pinned-progress-label').textContent = `${state.xp} / ${item.cost} XP`;
+        document.getElementById('pinned-percent-label').textContent = `${pct}%`;
+        document.getElementById('pinned-progress-bar').style.width = pct + '%';
+        document.getElementById('pinned-ready-pill').classList.toggle('hidden', !ready);
+        banner.classList.remove('hidden');
+      }
+
+      function renderTrainingList(list) {
+        const el = document.getElementById('list-training');
+        if (list.length === 0) {
+          el.innerHTML = `<div class="col-span-full text-center text-sm font-bold opacity-60 py-6 border-2 border-dashed border-[#2B1B17]/30 rounded-2xl">No Training Academy habits yet. Add some in Parent HQ!</div>`;
+          return;
+        }
+        el.innerHTML = list.map(t => {
+          const done = t.status === 'done';
+          return `
+            <div class="border-[2.5px] border-[#2B1B17] rounded-2xl p-3.5 flex flex-col justify-between gap-3 ${done ? 'bg-[#E6F0FF]' : 'bg-[#FFF3DC]'}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-10 h-10 rounded-xl border-2 border-[#2B1B17] bg-white flex items-center justify-center text-xl shrink-0">${done ? '✅' : t.icon}</span>
+                  <span class="font-bold text-sm sm:text-base leading-snug ${done ? 'line-through opacity-60' : ''}">${escapeHtml(t.title)}</span>
+                </div>
+                <span class="flat-pill bg-[#2F5D8A] text-white px-2.5 py-0.5 text-[11px] shrink-0">+${t.reward} XP</span>
+              </div>
+              <button type="button" data-toggle-training="${t.id}" class="flat-btn w-full py-2 text-xs sm:text-sm ${done ? 'bg-[#6FAF7B] text-[#2B1B17]' : 'bg-[#2F5D8A] text-white'}">
+                ${done ? 'Completed ✓ (Tap to Undo)' : 'Complete!'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderPaidList(containerId, list, type, isLocked) {
+        const el = document.getElementById(containerId);
+        const isFlash = type === 'flash';
+        if (list.length === 0) {
+          el.innerHTML = `<div class="col-span-full text-center text-sm font-bold opacity-60 py-6 border-2 border-dashed border-[#2B1B17]/30 rounded-2xl">${isFlash ? 'All Flash Jobs cleared! Check back later.' : 'No recurring City Missions yet.'}</div>`;
+          return;
+        }
+        el.innerHTML = list.map(t => {
+          const pending = t.status === 'pending';
+          const done = t.status === 'done';
+          const cardBg = pending ? 'bg-[#FFF3CD]' : done ? 'bg-[#E6FAF1]' : isFlash ? 'bg-[#FFE8E9]' : 'bg-[#FFF3DC]';
+          const pillBg = isFlash ? 'bg-[#C8453C] text-white' : 'bg-[#F2B84B] text-[#2B1B17]';
+          let btnHtml = '';
+          if (pending) {
+            btnHtml = `<button type="button" disabled class="flat-btn w-full py-2 text-xs sm:text-sm bg-[#F2B84B] text-[#2B1B17]">⏳ Pending HQ Approval</button>`;
+          } else if (done) {
+            btnHtml = `<button type="button" disabled class="flat-btn w-full py-2 text-xs sm:text-sm bg-[#6FAF7B] text-[#2B1B17]">✅ Approved &amp; Paid!</button>`;
+          } else if (isLocked) {
+            btnHtml = `<button type="button" disabled class="flat-btn w-full py-2 text-xs sm:text-sm bg-white text-[#2B1B17]">🔒 Finish Training First</button>`;
+          } else {
+            btnHtml = `<button type="button" data-mark-paid="${t.id}" class="flat-btn w-full py-2 text-xs sm:text-sm ${isFlash ? 'bg-[#C8453C] text-white' : 'bg-[#F2B84B] text-[#2B1B17]'}">${isFlash ? '⚡ Job Done!' : 'Mark Done'}</button>`;
+          }
+          return `
+            <div class="border-[2.5px] border-[#2B1B17] rounded-2xl p-3.5 flex flex-col justify-between gap-3 ${cardBg}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-10 h-10 rounded-xl border-2 border-[#2B1B17] bg-white flex items-center justify-center text-xl shrink-0">${t.icon}</span>
+                  <span class="font-bold text-sm sm:text-base leading-snug">${escapeHtml(t.title)}</span>
+                </div>
+                <span class="flat-pill ${pillBg} px-2.5 py-0.5 text-[11px] shrink-0">₹${t.reward}</span>
+              </div>
+              ${btnHtml}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ================= REWARD SHOP =================
+      function openShop(tab) {
+        if (tab) activeShopTab = tab;
+        document.getElementById('shop-xp-balance').textContent = state.xp;
+        document.querySelectorAll('.shop-tab-btn').forEach(btn => {
+          const isAct = btn.dataset.shopTab === activeShopTab;
+          btn.className = `shop-tab-btn flat-btn px-3.5 py-2 text-xs sm:text-sm ${isAct ? 'bg-[#7A4E7E] text-white' : 'bg-white text-[#2B1B17]'}`;
+        });
+        document.getElementById('shop-panel-moves').classList.toggle('hidden', activeShopTab !== 'moves');
+        document.getElementById('shop-panel-suits').classList.toggle('hidden', activeShopTab !== 'suits');
+        document.getElementById('shop-panel-perks').classList.toggle('hidden', activeShopTab !== 'perks');
+
+        // Moves
+        document.getElementById('shop-panel-moves').innerHTML = HERO_MOVES.map(m => {
+          const unlocked = state.unlockedMoves.includes(m.id);
+          const pinned = state.pinnedGoal && state.pinnedGoal.type === 'move' && state.pinnedGoal.id === m.id;
+          return `
+            <div class="border-[2.5px] border-[#2B1B17] rounded-2xl p-3.5 bg-[#FFF3DC] flex flex-col gap-2.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-10 h-10 rounded-xl border-2 border-[#2B1B17] bg-white flex items-center justify-center text-2xl">${m.icon}</span>
+                  <div>
+                    <div class="font-display font-bold text-base leading-none">${m.name}</div>
+                    <div class="text-xs font-extrabold opacity-70 mt-1">${unlocked ? 'Unlocked' : m.cost + ' XP'}</div>
+                  </div>
+                </div>
+                <button type="button" data-pin-type="move" data-pin-id="${m.id}" class="flat-btn px-2.5 py-1 text-[11px] ${pinned ? 'bg-[#7A4E7E] text-white' : 'bg-white text-[#2B1B17]'}">${pinned ? 'Pinned' : 'Pin'}</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-preview-move="${m.id}" data-move-msg="${m.msg}" class="flat-btn bg-white py-1.5 text-xs">▶ Preview</button>
+                <button type="button" data-buy-move="${m.id}" ${unlocked ? 'disabled' : ''} class="flat-btn py-1.5 text-xs ${unlocked ? 'bg-[#6FAF7B] text-[#2B1B17]' : 'bg-[#7A4E7E] text-white'}">${unlocked ? 'Owned ✓' : `Unlock (${m.cost})`}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Suits
+        document.getElementById('shop-panel-suits').innerHTML = SUIT_COLORS.map(s => {
+          const unlocked = state.unlockedSuits.includes(s.id);
+          const equipped = state.suitColorId === s.id;
+          const pinned = state.pinnedGoal && state.pinnedGoal.type === 'suit' && state.pinnedGoal.id === s.id;
+          return `
+            <div class="border-[2.5px] border-[#2B1B17] rounded-2xl p-3.5 bg-[#FFF3DC] flex flex-col gap-2.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-10 h-10 rounded-xl border-2 border-[#2B1B17]" style="background-color:${s.primary};"></span>
+                  <div>
+                    <div class="font-display font-bold text-base leading-none">${s.name}</div>
+                    <div class="text-xs font-extrabold opacity-70 mt-1">${unlocked ? 'Unlocked' : s.cost + ' XP'}</div>
+                  </div>
+                </div>
+                <button type="button" data-pin-type="suit" data-pin-id="${s.id}" class="flat-btn px-2.5 py-1 text-[11px] ${pinned ? 'bg-[#7A4E7E] text-white' : 'bg-white text-[#2B1B17]'}">${pinned ? 'Pinned' : 'Pin'}</button>
+              </div>
+              <button type="button" data-action-suit="${s.id}" ${equipped ? 'disabled' : ''} class="flat-btn w-full py-1.5 text-xs ${equipped ? 'bg-[#6FAF7B] text-[#2B1B17]' : unlocked ? 'bg-[#2F5D8A] text-white' : 'bg-[#7A4E7E] text-white'}">
+                ${equipped ? 'Equipped ✓' : unlocked ? 'Equip Suit' : `Unlock (${s.cost} XP)`}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        // Perks
+        document.getElementById('shop-panel-perks').innerHTML = REAL_PERKS.map(p => {
+          const pinned = state.pinnedGoal && state.pinnedGoal.type === 'perk' && state.pinnedGoal.id === p.id;
+          const count = state.redeemedPerks.filter(x => x === p.id).length;
+          return `
+            <div class="border-[2.5px] border-[#2B1B17] rounded-2xl p-3.5 bg-[#FFF3DC] flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="w-11 h-11 rounded-xl border-2 border-[#2B1B17] bg-white flex items-center justify-center text-2xl">${p.icon}</span>
+                <div>
+                  <div class="font-display font-bold text-base">${p.name}</div>
+                  <div class="text-xs font-extrabold opacity-70">${p.cost} XP ${count > 0 ? `• Redeemed ${count}x` : ''}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-pin-type="perk" data-pin-id="${p.id}" class="flat-btn px-3 py-1.5 text-xs ${pinned ? 'bg-[#7A4E7E] text-white' : 'bg-white text-[#2B1B17]'}">${pinned ? 'Pinned' : 'Pin'}</button>
+                <button type="button" data-redeem-perk="${p.id}" class="flat-btn bg-[#6FAF7B] text-[#2B1B17] px-3.5 py-1.5 text-xs">Redeem (${p.cost} XP)</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('shop-modal').classList.remove('hidden');
+      }
+
+      // ================= PIN KEYPAD & PARENT HQ =================
+      function buildPinKeypad() {
+        const pad = document.getElementById('pin-keypad');
+        const keys = ['1','2','3','4','5','6','7','8','9','C','0','⌫'];
+        pad.innerHTML = keys.map(k => {
+          const bg = k === 'C' ? 'bg-[#FFE8E9] text-[#B8252A]' : k === '⌫' ? 'bg-[#E6F0FF]' : 'bg-[#FFF3DC]';
+          return `<button type="button" data-pin-key="${k}" class="flat-btn ${bg} py-3 text-lg">${k}</button>`;
+        }).join('');
+      }
+
+      function updatePinDots() {
+        const dots = document.querySelectorAll('#pin-dots > div');
+        dots.forEach((d, i) => {
+          d.textContent = i < enteredPin.length ? '●' : '';
+        });
+      }
+
+      function openHQ(tab) {
+        if (tab) activeHQTab = tab;
+        const pending = state.tasks.filter(t => t.status === 'pending');
+        document.getElementById('hq-pending-count').textContent = pending.length;
+
+        document.querySelectorAll('.hq-tab-btn').forEach(btn => {
+          const isAct = btn.dataset.hqTab === activeHQTab;
+          btn.className = `hq-tab-btn flat-btn px-3.5 py-2 text-xs sm:text-sm ${isAct ? 'bg-[#F2B84B] text-[#2B1B17]' : 'bg-white text-[#2B1B17]'}`;
+        });
+        document.getElementById('hq-panel-approvals').classList.toggle('hidden', activeHQTab !== 'approvals');
+        document.getElementById('hq-panel-manage').classList.toggle('hidden', activeHQTab !== 'manage');
+        document.getElementById('hq-panel-settings').classList.toggle('hidden', activeHQTab !== 'settings');
+
+        // Approvals Panel
+        const appPanel = document.getElementById('hq-panel-approvals');
+        if (pending.length === 0) {
+          appPanel.innerHTML = `<div class="text-center text-sm font-bold opacity-60 py-8 border-2 border-dashed border-[#2B1B17]/30 rounded-2xl">All caught up! No pending missions right now.</div>`;
+        } else {
+          appPanel.innerHTML = pending.map(t => `
+            <div class="border-[2.5px] border-[#2B1B17] rounded-2xl p-3.5 bg-[#FFF3DC] flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="w-11 h-11 rounded-xl border-2 border-[#2B1B17] bg-white flex items-center justify-center text-2xl">${t.icon}</span>
+                <div>
+                  <div class="font-display font-bold">${escapeHtml(t.title)}</div>
+                  <div class="text-xs font-extrabold opacity-70">${t.type === 'flash' ? 'Rescue Alert (clears after)' : 'City Mission'} • ₹${t.reward}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-reject-task="${t.id}" class="flat-btn bg-[#FFE8E9] text-[#B8252A] px-3 py-1.5 text-xs">Reject</button>
+                <button type="button" data-approve-task="${t.id}" class="flat-btn bg-[#6FAF7B] text-[#2B1B17] px-3.5 py-1.5 text-xs">Approve ₹${t.reward}</button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Manage Tasks Panel
+        document.getElementById('hq-manage-list').innerHTML = state.tasks.map(t => {
+          const badge = t.type === 'training' ? 'bg-[#2F5D8A] text-white' : t.type === 'flash' ? 'bg-[#C8453C] text-white' : 'bg-[#F2B84B] text-[#2B1B17]';
+          const lbl = t.type === 'training' ? `+${t.reward} XP` : `₹${t.reward}`;
+          return `
+            <div class="border-[2.5px] border-[#2B1B17] rounded-2xl p-3 bg-white flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-2xl">${t.icon}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-sm truncate">${escapeHtml(t.title)}</div>
+                  <span class="flat-pill ${badge} px-2 py-0.5 text-[10px] uppercase">${t.type} • ${lbl}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-switch-task="${t.id}" class="flat-btn bg-[#FFF3DC] px-2.5 py-1 text-xs" title="Switch type">⇄</button>
+                <button type="button" data-edit-task="${t.id}" class="flat-btn bg-[#FFF3CD] px-2.5 py-1 text-xs">Edit</button>
+                <button type="button" data-delete-task="${t.id}" class="flat-btn bg-[#FFE8E9] text-[#B8252A] px-2.5 py-1 text-xs">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Settings Panel
+        document.getElementById('set-hero-name').value = state.heroName;
+        document.getElementById('set-pin').value = state.pin;
+        document.getElementById('set-suit-lock').checked = !!state.suitUpLock;
+        document.getElementById('set-spend-range').value = state.spendSplitPct;
+        document.getElementById('set-spend-lbl').textContent = state.spendSplitPct;
+        document.getElementById('set-save-lbl').textContent = 100 - state.spendSplitPct;
+        document.getElementById('set-cashout-amt').textContent = state.vaultSpend;
+
+        document.getElementById('hq-modal').classList.remove('hidden');
+      }
+
+      // ================= SELF-ONBOARDING =================
+      function openOnboarding(canClose) {
+        obStep = 1;
+        obDraft = {
+          mascotId: state.heroMascotId || 'thunder',
+          name: state.heroName || 'Captain Junior',
+          suitColorId: state.suitColorId || 'blue',
+          trainingIdxs: [0, 1, 2, 3],
+          missionIdxs: [0, 1]
+        };
+        document.getElementById('ob-name-input').value = obDraft.name;
+        document.getElementById('btn-ob-close').classList.toggle('hidden', !canClose);
+        renderOnboarding();
+        document.getElementById('onboarding-modal').classList.remove('hidden');
+      }
+
+      function renderOnboarding() {
+        document.getElementById('ob-step-badge').textContent = `Step ${obStep} of 3`;
+        document.getElementById('ob-step-heading').textContent =
+          obStep === 1 ? 'Build Your Superhero!' :
+          obStep === 2 ? 'Pick Your Daily Training' :
+          'Starting Paid Missions';
+
+        document.getElementById('ob-seg-1').style.backgroundColor = obStep >= 1 ? '#F2B84B' : '#FFFFFF';
+        document.getElementById('ob-seg-2').style.backgroundColor = obStep >= 2 ? '#F2B84B' : '#FFFFFF';
+        document.getElementById('ob-seg-3').style.backgroundColor = obStep >= 3 ? '#F2B84B' : '#FFFFFF';
+
+        document.getElementById('ob-panel-1').classList.toggle('hidden', obStep !== 1);
+        document.getElementById('ob-panel-2').classList.toggle('hidden', obStep !== 2);
+        document.getElementById('ob-panel-3').classList.toggle('hidden', obStep !== 3);
+
+        document.getElementById('btn-ob-back').classList.toggle('invisible', obStep === 1);
+        document.getElementById('btn-ob-next').textContent = obStep === 3 ? '🚀 Activate Hero HQ!' : 'Next Step →';
+
+        if (obStep === 1) {
+          document.getElementById('ob-mascot-grid').innerHTML = HERO_MASCOTS.map(m => {
+            const sel = obDraft.mascotId === m.id;
+            return `
+              <button type="button" data-ob-mascot="${m.id}" class="flat-btn p-2 flex flex-col items-center gap-1 ${sel ? 'bg-[#F2B84B]' : 'bg-white'}">
+                <div class="w-16 h-16">${buildMascotSVG(m.id, obDraft.suitColorId)}</div>
+                <span class="font-display text-xs font-bold leading-tight text-center">${m.name}</span>
+              </button>
+            `;
+          }).join('');
+
+          document.getElementById('ob-color-grid').innerHTML = SUIT_COLORS.map(c => {
+            const sel = obDraft.suitColorId === c.id;
+            return `<button type="button" data-ob-color="${c.id}" class="h-11 rounded-xl border-[2.5px] border-[#2B1B17] cursor-pointer ${sel ? 'ring-4 ring-[#2B1B17]/30 scale-105' : ''}" style="background-color:${c.primary};" title="${c.name}"></button>`;
+          }).join('');
+        } else if (obStep === 2) {
+          document.getElementById('ob-training-grid').innerHTML = ONBOARD_TRAINING.map((t, i) => {
+            const sel = obDraft.trainingIdxs.includes(i);
+            return `
+              <button type="button" data-ob-train="${i}" class="flat-btn p-3 flex items-center justify-between text-left ${sel ? 'bg-[#E6F0FF]' : 'bg-white'}">
+                <span class="flex items-center gap-2"><span>${t.icon}</span><span class="text-sm">${t.title}</span></span>
+                <span class="flat-pill px-2 py-0.5 text-[10px] ${sel ? 'bg-[#2F5D8A] text-white' : 'bg-[#FFF3DC]'}">${sel ? '✓' : '+' + t.reward + ' XP'}</span>
+              </button>
+            `;
+          }).join('');
+        } else {
+          document.getElementById('ob-mission-grid').innerHTML = ONBOARD_MISSIONS.map((m, i) => {
+            const sel = obDraft.missionIdxs.includes(i);
+            return `
+              <button type="button" data-ob-miss="${i}" class="flat-btn p-3 flex items-center justify-between text-left ${sel ? 'bg-[#FFF3CD]' : 'bg-white'}">
+                <span class="flex items-center gap-2"><span>${m.icon}</span><span class="text-sm">${m.title}</span></span>
+                <span class="flat-pill px-2 py-0.5 text-[10px] ${sel ? 'bg-[#F2B84B] text-[#2B1B17]' : 'bg-[#FFF3DC]'}">${sel ? '✓' : '₹' + m.reward}</span>
+              </button>
+            `;
+          }).join('');
+        }
+      }
+
+      // ================= EVENT DELEGATION & WIRING =================
+      document.addEventListener('click', function (e) {
+        const btn = e.target.closest('button');
+        if (!btn) {
+          if (e.target.closest('#dashboard-mascot-stage')) {
+            playChime('success');
+            triggerMascotMove('hop', 'Woohoo!');
+          }
+          return;
+        }
+
+        // Top Bar & Dashboard
+        if (btn.id === 'btn-sound-toggle') {
+          state.soundOn = !state.soundOn;
+          saveState();
+          renderAll();
+          if (state.soundOn) playChime('success');
+          return;
+        }
+        if (btn.id === 'btn-open-shop' || btn.id === 'btn-pinned-open-shop') {
+          openShop('moves');
+          return;
+        }
+        if (btn.id === 'btn-unpin-goal') {
+          state.pinnedGoal = null;
+          saveState();
+          renderPinnedGoal();
+          showToast('Goal unpinned.', 'dark');
+          return;
+        }
+        if (btn.id === 'btn-open-hq') {
+          enteredPin = '';
+          updatePinDots();
+          document.getElementById('pin-error-msg').classList.add('hidden');
+          document.getElementById('pin-modal').classList.remove('hidden');
+          return;
+        }
+        if (btn.id === 'btn-new-day') {
+          let didReset = false;
+          state.tasks.forEach(t => {
+            if ((t.type === 'training' || t.type === 'mission') && t.status === 'done') {
+              t.status = 'todo';
+              didReset = true;
+            }
+          });
+          if (didReset) {
+            state.streak += 1;
+            showToast(`New day! Streak is now ${state.streak} days!`, 'mint');
+          } else {
+            showToast('Ready for a fresh day!', 'dark');
+          }
+          saveState();
+          renderAll();
+          return;
+        }
+
+        // Mascot quick move buttons
+        if (btn.dataset.triggerMove) {
+          playChime('success');
+          triggerMascotMove(btn.dataset.triggerMove, btn.dataset.moveMsg);
+          return;
+        }
+        if (btn.dataset.gotoShop) {
+          openShop(btn.dataset.gotoShop);
+          return;
+        }
+
+        // Toggle Training Task
+        if (btn.dataset.toggleTraining) {
+          const t = state.tasks.find(x => x.id === btn.dataset.toggleTraining);
+          if (!t) return;
+          if (t.status === 'done') {
+            t.status = 'todo';
+            state.xp = Math.max(0, state.xp - t.reward);
+            playChime('undo');
+          } else {
+            t.status = 'done';
+            state.xp = Math.max(0, state.xp + t.reward);
+            playChime('success');
+            fireConfetti(35);
+            triggerMascotMove('hop', `+${t.reward} XP!`);
+            showToast(`+${t.reward} Shield XP!`, 'mint');
+          }
+          saveState();
+          renderAll();
+          return;
+        }
+
+        // Mark Paid Task Pending
+        if (btn.dataset.markPaid) {
+          const t = state.tasks.find(x => x.id === btn.dataset.markPaid);
+          if (!t || t.status !== 'todo') return;
+          t.status = 'pending';
+          playChime('coin');
+          triggerMascotMove('wave', 'Sent to HQ!');
+          showToast('Sent to Parent HQ for approval!', 'yellow');
+          saveState();
+          renderAll();
+          return;
+        }
+
+        // Shop Modal
+        if (btn.id === 'btn-close-shop') {
+          document.getElementById('shop-modal').classList.add('hidden');
+          renderAll();
+          return;
+        }
+        if (btn.dataset.shopTab) {
+          openShop(btn.dataset.shopTab);
+          return;
+        }
+        if (btn.dataset.previewMove) {
+          document.getElementById('shop-modal').classList.add('hidden');
+          playChime('success');
+          triggerMascotMove(btn.dataset.previewMove, btn.dataset.moveMsg);
+          return;
+        }
+        if (btn.dataset.pinType) {
+          state.pinnedGoal = { type: btn.dataset.pinType, id: btn.dataset.pinId };
+          saveState();
+          renderPinnedGoal();
+          openShop(activeShopTab);
+          showToast('Pinned to Today screen!', 'yellow');
+          return;
+        }
+        if (btn.dataset.buyMove) {
+          const m = HERO_MOVES.find(x => x.id === btn.dataset.buyMove);
+          if (!m || state.unlockedMoves.includes(m.id)) return;
+          if (state.xp < m.cost) {
+            showToast(`Need ${m.cost - state.xp} more XP!`, 'coral');
+            return;
+          }
+          state.xp = Math.max(0, state.xp - m.cost);
+          state.unlockedMoves.push(m.id);
+          saveState();
+          playChime('coin');
+          fireConfetti(50);
+          openShop('moves');
+          renderAll();
+          showToast(`Unlocked ${m.name}!`, 'mint');
+            burst('UNLOCKED!');
+          return;
+        }
+        if (btn.dataset.actionSuit) {
+          const s = SUIT_COLORS.find(x => x.id === btn.dataset.actionSuit);
+          if (!s) return;
+          if (state.unlockedSuits.includes(s.id)) {
+            state.suitColorId = s.id;
+            saveState();
+            openShop('suits');
+            renderAll();
+            showToast(`Equipped ${s.name}!`, 'mint');
+          } else {
+            if (state.xp < s.cost) {
+              showToast(`Need ${s.cost - state.xp} more XP!`, 'coral');
+              return;
+            }
+            state.xp = Math.max(0, state.xp - s.cost);
+            state.unlockedSuits.push(s.id);
+            state.suitColorId = s.id;
+            saveState();
+            playChime('coin');
+            fireConfetti(50);
+            openShop('suits');
+            renderAll();
+            showToast(`Unlocked & equipped ${s.name}!`, 'mint');
+            burst('UNLOCKED!');
+          }
+          return;
+        }
+        if (btn.dataset.redeemPerk) {
+          const p = REAL_PERKS.find(x => x.id === btn.dataset.redeemPerk);
+          if (!p) return;
+          if (state.xp < p.cost) {
+            showToast(`Need ${p.cost - state.xp} more XP!`, 'coral');
+            return;
+          }
+          state.xp = Math.max(0, state.xp - p.cost);
+          state.redeemedPerks.push(p.id);
+          saveState();
+          playChime('coin');
+          fireConfetti(60);
+          openShop('perks');
+          renderAll();
+          showToast(`Redeemed: ${p.name}!`, 'mint');
+          return;
+        }
+
+        // PIN Modal
+        if (btn.id === 'btn-close-pin') {
+          document.getElementById('pin-modal').classList.add('hidden');
+          return;
+        }
+        if (btn.dataset.pinKey) {
+          const k = btn.dataset.pinKey;
+          if (k === 'C') enteredPin = '';
+          else if (k === '⌫') enteredPin = enteredPin.slice(0, -1);
+          else if (enteredPin.length < 4) enteredPin += k;
+          updatePinDots();
+          if (enteredPin.length === 4) {
+            if (enteredPin === state.pin) {
+              document.getElementById('pin-modal').classList.add('hidden');
+              openHQ('approvals');
+            } else {
+              document.getElementById('pin-error-msg').classList.remove('hidden');
+              const box = document.getElementById('pin-box');
+              box.classList.remove('anim-shake');
+              void box.offsetWidth;
+              box.classList.add('anim-shake');
+              enteredPin = '';
+              updatePinDots();
+            }
+          }
+          return;
+        }
+
+        // Parent HQ Modal
+        if (btn.id === 'btn-close-hq') {
+          document.getElementById('hq-modal').classList.add('hidden');
+          renderAll();
+          return;
+        }
+        if (btn.dataset.hqTab) {
+          openHQ(btn.dataset.hqTab);
+          return;
+        }
+        if (btn.dataset.approveTask) {
+          const idx = state.tasks.findIndex(x => x.id === btn.dataset.approveTask);
+          if (idx === -1) return;
+          const t = state.tasks[idx];
+          const spendAmt = Math.round((t.reward * state.spendSplitPct) / 100);
+          const saveAmt = Math.max(0, t.reward - spendAmt);
+          state.vaultSpend = Math.max(0, state.vaultSpend + spendAmt);
+          state.vaultSave = Math.max(0, state.vaultSave + saveAmt);
+          if (t.type === 'flash') state.tasks.splice(idx, 1);
+          else t.status = 'done';
+          saveState();
+          playChime('coin');
+          fireConfetti(65);
+          triggerMascotMove('dance', `₹${t.reward} Earned!`);
+          openHQ('approvals');
+          renderAll();
+          showToast(`Approved! +₹${spendAmt} Spend / +₹${saveAmt} Save`, 'mint');
+          return;
+        }
+        if (btn.dataset.rejectTask) {
+          const t = state.tasks.find(x => x.id === btn.dataset.rejectTask);
+          if (!t) return;
+          t.status = 'todo';
+          saveState();
+          openHQ('approvals');
+          renderAll();
+          showToast('Sent back to try again.', 'dark');
+          return;
+        }
+
+        // HQ Manage Tasks + Quick Sort Helper
+        if (btn.id === 'btn-open-task-form') {
+          document.getElementById('form-task-id').value = '';
+          document.getElementById('form-task-title').value = '';
+          document.getElementById('form-task-type').value = 'training';
+          document.getElementById('form-task-reward').value = '20';
+          document.getElementById('form-reward-label').textContent = 'Reward (XP)';
+          document.getElementById('qs-step-2').classList.add('hidden');
+          document.getElementById('qs-result-pill').classList.add('hidden');
+          document.getElementById('task-form-heading').textContent = 'Add New Task';
+          document.getElementById('task-form-box').classList.remove('hidden');
+          return;
+        }
+        if (btn.id === 'btn-cancel-task-form') {
+          document.getElementById('task-form-box').classList.add('hidden');
+          return;
+        }
+        if (btn.id === 'btn-qs-1-yes') {
+          document.getElementById('qs-step-2').classList.add('hidden');
+          document.getElementById('form-task-type').value = 'training';
+          document.getElementById('form-task-reward').value = '20';
+          document.getElementById('form-reward-label').textContent = 'Reward (XP)';
+          const r = document.getElementById('qs-result-pill');
+          r.textContent = 'Set to Training Academy (XP only)';
+          r.classList.remove('hidden');
+          return;
+        }
+        if (btn.id === 'btn-qs-1-no') {
+          document.getElementById('qs-step-2').classList.remove('hidden');
+          document.getElementById('qs-result-pill').classList.add('hidden');
+          return;
+        }
+        if (btn.id === 'btn-qs-2-yes') {
+          document.getElementById('form-task-type').value = 'flash';
+          document.getElementById('form-task-reward').value = '15';
+          document.getElementById('form-reward-label').textContent = 'Payout (₹)';
+          const r = document.getElementById('qs-result-pill');
+          r.textContent = 'Set to Rescue Alert (One-off ₹)';
+          r.classList.remove('hidden');
+          return;
+        }
+        if (btn.id === 'btn-qs-2-no') {
+          document.getElementById('form-task-type').value = 'mission';
+          document.getElementById('form-task-reward').value = '20';
+          document.getElementById('form-reward-label').textContent = 'Payout (₹)';
+          const r = document.getElementById('qs-result-pill');
+          r.textContent = 'Set to City Mission (Recurring ₹)';
+          r.classList.remove('hidden');
+          return;
+        }
+        if (btn.id === 'btn-save-task') {
+          const title = document.getElementById('form-task-title').value.trim();
+          const type = document.getElementById('form-task-type').value;
+          const icon = document.getElementById('form-task-icon').value;
+          const reward = Math.max(1, parseInt(document.getElementById('form-task-reward').value, 10) || 10);
+          const editId = document.getElementById('form-task-id').value;
+          if (!title) {
+            showToast('Please enter a task name.', 'coral');
+            return;
+          }
+          if (editId) {
+            const t = state.tasks.find(x => x.id === editId);
+            if (t) { t.title = title; t.type = type; t.icon = icon; t.reward = reward; }
+          } else {
+            state.tasks.push({ id: 'tk_' + Date.now(), type, title, icon, reward, status: 'todo' });
+          }
+          saveState();
+          document.getElementById('task-form-box').classList.add('hidden');
+          openHQ('manage');
+          renderAll();
+          showToast('Task saved!', 'mint');
+          return;
+        }
+        if (btn.dataset.editTask) {
+          const t = state.tasks.find(x => x.id === btn.dataset.editTask);
+          if (!t) return;
+          document.getElementById('form-task-id').value = t.id;
+          document.getElementById('form-task-title').value = t.title;
+          document.getElementById('form-task-type').value = t.type;
+          document.getElementById('form-task-icon').value = t.icon;
+          document.getElementById('form-task-reward').value = t.reward;
+          document.getElementById('form-reward-label').textContent = t.type === 'training' ? 'Reward (XP)' : 'Payout (₹)';
+          document.getElementById('task-form-heading').textContent = 'Edit Task';
+          document.getElementById('task-form-box').classList.remove('hidden');
+          return;
+        }
+        if (btn.dataset.deleteTask) {
+          state.tasks = state.tasks.filter(x => x.id !== btn.dataset.deleteTask);
+          saveState();
+          openHQ('manage');
+          renderAll();
+          showToast('Task deleted.', 'dark');
+          return;
+        }
+        if (btn.dataset.switchTask) {
+          const order = ['training', 'mission', 'flash'];
+          const t = state.tasks.find(x => x.id === btn.dataset.switchTask);
+          if (!t) return;
+          t.type = order[(order.indexOf(t.type) + 1) % order.length];
+          t.status = 'todo';
+          saveState();
+          openHQ('manage');
+          renderAll();
+          showToast(`Switched to ${t.type}!`, 'dark');
+          return;
+        }
+
+        // HQ Settings
+        if (btn.id === 'btn-save-settings') {
+          const name = document.getElementById('set-hero-name').value.trim();
+          const pin = document.getElementById('set-pin').value.trim();
+          if (!/^\d{4}$/.test(pin)) {
+            showToast('PIN must be 4 digits.', 'coral');
+            return;
+          }
+          if (name) state.heroName = name;
+          state.pin = pin;
+          state.suitUpLock = document.getElementById('set-suit-lock').checked;
+          state.spendSplitPct = Number(document.getElementById('set-spend-range').value);
+          saveState();
+          renderAll();
+          showToast('Settings saved!', 'mint');
+          return;
+        }
+        if (btn.id === 'btn-cash-out') {
+          const amt = state.vaultSpend;
+          state.vaultSpend = 0;
+          saveState();
+          openHQ('settings');
+          renderAll();
+          showToast(`Cashed out ₹${amt}!`, 'yellow');
+          return;
+        }
+        if (btn.id === 'btn-rerun-creator') {
+          document.getElementById('hq-modal').classList.add('hidden');
+          openOnboarding(true);
+          return;
+        }
+        if (btn.id === 'btn-reset-demo') {
+          state = createDefaultState();
+          state.onboarded = true;
+          saveState();
+          openHQ('settings');
+          renderAll();
+          showToast('Demo data reset!', 'dark');
+          return;
+        }
+
+        // Onboarding Buttons
+        if (btn.id === 'btn-ob-close') {
+          document.getElementById('onboarding-modal').classList.add('hidden');
+          return;
+        }
+        if (btn.dataset.obMascot) {
+          obDraft.mascotId = btn.dataset.obMascot;
+          playChime('success');
+          renderOnboarding();
+          return;
+        }
+        if (btn.dataset.obColor) {
+          obDraft.suitColorId = btn.dataset.obColor;
+          renderOnboarding();
+          return;
+        }
+        if (btn.dataset.obTrain !== undefined) {
+          const i = Number(btn.dataset.obTrain);
+          const idx = obDraft.trainingIdxs.indexOf(i);
+          if (idx >= 0) obDraft.trainingIdxs.splice(idx, 1);
+          else obDraft.trainingIdxs.push(i);
+          renderOnboarding();
+          return;
+        }
+        if (btn.dataset.obMiss !== undefined) {
+          const i = Number(btn.dataset.obMiss);
+          const idx = obDraft.missionIdxs.indexOf(i);
+          if (idx >= 0) obDraft.missionIdxs.splice(idx, 1);
+          else obDraft.missionIdxs.push(i);
+          renderOnboarding();
+          return;
+        }
+        if (btn.id === 'btn-ob-back') {
+          if (obStep > 1) { obStep--; renderOnboarding(); }
+          return;
+        }
+        if (btn.id === 'btn-ob-next') {
+          if (obStep === 1) {
+            obDraft.name = document.getElementById('ob-name-input').value.trim() || 'Captain Junior';
+            obStep = 2;
+            renderOnboarding();
+          } else if (obStep === 2) {
+            if (obDraft.trainingIdxs.length === 0) {
+              showToast('Pick at least 1 habit!', 'coral');
+              return;
+            }
+            obStep = 3;
+            renderOnboarding();
+          } else {
+            state.onboarded = true;
+            state.heroMascotId = obDraft.mascotId;
+            state.heroName = obDraft.name;
+            state.suitColorId = obDraft.suitColorId;
+            if (!state.unlockedSuits.includes(obDraft.suitColorId)) {
+              state.unlockedSuits.push(obDraft.suitColorId);
+            }
+            const nextTasks = [];
+            obDraft.trainingIdxs.forEach((i, k) => {
+              const t = ONBOARD_TRAINING[i];
+              nextTasks.push({ id: `t_ob_${k}_${Date.now()}`, type: 'training', title: t.title, icon: t.icon, reward: t.reward, status: 'todo' });
+            });
+            obDraft.missionIdxs.forEach((i, k) => {
+              const m = ONBOARD_MISSIONS[i];
+              nextTasks.push({ id: `m_ob_${k}_${Date.now()}`, type: 'mission', title: m.title, icon: m.icon, reward: m.reward, status: 'todo' });
+            });
+            state.tasks = nextTasks;
+            saveState();
+            document.getElementById('onboarding-modal').classList.add('hidden');
+            renderAll();
+            playChime('coin');
+            fireConfetti(75);
+            triggerMascotMove('dance', "Let's Go!");
+            showToast(`Welcome, ${state.heroName}!`, 'mint');
+          }
+        }
+      });
+
+      // Range slider live label
+      document.getElementById('set-spend-range').addEventListener('input', function () {
+        document.getElementById('set-spend-lbl').textContent = this.value;
+        document.getElementById('set-save-lbl').textContent = 100 - Number(this.value);
+      });
+
+      // Task type dropdown reward label update
+      document.getElementById('form-task-type').addEventListener('change', function () {
+        document.getElementById('form-reward-label').textContent = this.value === 'training' ? 'Reward (XP)' : 'Payout (₹)';
+      });
+
+      // Boot
+      buildPinKeypad();
+      renderAll();
+      if (!state.onboarded) {
+        openOnboarding(false);
+      }
+    })();
+  </script>
+</body>
+</html>
